@@ -1,0 +1,1 @@
+const assert=require('node:assert/strict');const {evaluate,config:c}=require('./lab.js');const v=Object.fromEntries(c.fields.map(f=>[f.id,c.example[f.id]??f.default??false]));const r=evaluate(c,v);assert.ok(r.title&&r.detail&&Array.isArray(r.items));assert.throws(()=>evaluate(c,{...v,title:''}));console.log('PASS',c.slug);
