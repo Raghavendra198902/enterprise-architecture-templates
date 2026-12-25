@@ -1,0 +1,32 @@
+name: DDS demo checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'demo/**'
+      - '.github/workflows/dds-demo-ci.yml'
+  pull_request:
+    paths:
+      - 'demo/**'
+      - '.github/workflows/dds-demo-ci.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dds-demo-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check local demo and run smoke assertions
+        run: |
+          set -euo pipefail
+          test -s demo/index.html
+          test -s demo/lab.css
+          node --check demo/lab.js
+          node demo/test.cjs
